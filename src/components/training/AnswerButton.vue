@@ -24,7 +24,7 @@ const emit = defineEmits<{ press: [] }>()
 const clickable = computed(() => props.state === 'default' || props.state === 'selected')
 const statusText = computed(() =>
   props.state === 'correct' ? 'Richtig!'
-    : props.state === 'solution' ? (props.multi ? 'Das war dabei' : 'Das ist die richtige Antwort')
+    : props.state === 'solution' ? (props.multi ? 'Das war dabei' : 'Richtige Antwort')
     : '')
 
 function onClick() {

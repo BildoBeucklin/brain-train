@@ -35,12 +35,12 @@ defineProps<{ task: Task<MathData> }>()
 .receipt {
   border-collapse: collapse;
   min-width: min(420px, 100%);
-  font-size: var(--text-task);
+  font-size: min(var(--text-task), calc(var(--vh) * 4.5 * var(--font-scale))); /* auf niedrigen Bildschirmen etwas kleiner */
   background: var(--color-surface);
   border-radius: var(--radius);
   overflow: hidden;
 }
-.receipt th, .receipt td { padding: var(--space-1) var(--space-3); }
+.receipt th, .receipt td { padding: min(var(--space-1), var(--vh)) var(--space-3); }
 .receipt th { text-align: left; font-weight: 400; }
 .receipt td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .receipt .paid { border-top: 3px solid var(--color-control-border); }

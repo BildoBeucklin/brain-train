@@ -111,7 +111,7 @@ const run = (fn: () => void) => () => { if (acceptTap()) fn() }
   gap: var(--space-1);
   flex-wrap: wrap;
   min-height: var(--companion-height);
-  padding: 2px var(--space-1);
+  padding: 0 var(--space-1);
   background: var(--color-surface);
   border-top: 2px solid var(--color-line);
   font-size: var(--text-min);

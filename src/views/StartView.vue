@@ -110,7 +110,7 @@ async function go(exercise?: ExerciseId) {
       </label>
 
       <div v-if="view === 'profiles'" class="choices">
-        <BigButton label="Spiele" :icon="Dices" size="large" data-testid="games" @press="router.push('/spiele')" />
+        <BigButton label="Spiele" :icon="Dices" data-testid="games" @press="router.push('/spiele')" />
         <BigButton
           label="Übung auswählen"
           :icon="LayoutGrid"
@@ -168,7 +168,7 @@ h1 { margin: 0; font-size: var(--text-task); text-align: left; }
   align-content: center;
   min-height: 0;
 }
-.choices { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+.choices { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 .exercises {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));

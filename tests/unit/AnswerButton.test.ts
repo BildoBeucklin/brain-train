@@ -13,9 +13,9 @@ describe('AnswerButton', () => {
     expect(w.attributes('disabled')).toBeDefined()
   })
 
-  it('Lösung: „Das ist die richtige Antwort“', () => {
+  it('Lösung: „Richtige Antwort“', () => {
     const w = mount(AnswerButton, { props: { label: 'Hammer', state: 'solution' } })
-    expect(w.text()).toContain('Das ist die richtige Antwort')
+    expect(w.text()).toContain('Richtige Antwort')
   })
 
   it('Ausgegraut ist nicht klickbar und ohne Kreuz oder Warnsymbol', async () => {

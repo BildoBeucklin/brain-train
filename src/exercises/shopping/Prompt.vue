@@ -64,8 +64,8 @@ const lineOk = (key: string, n: number) => props.task.correctIds.includes(shopId
 
 <template>
   <!-- Laden: Regal oben, Korb, Einkaufszettel zum Aufklappen -->
-  <div v-if="shop" class="shop">
-    <div class="shelf" :style="{ '--cols': Math.min(task.data.shelf!.length, printing ? 3 : 5) }" role="group" aria-label="Regal">
+  <div v-if="shop" class="shop" :class="{ 'with-note': listOpen && !printing }">
+    <div class="shelf" :style="{ '--cols': Math.min(task.data.shelf!.length, printing ? 3 : 6) }" role="group" aria-label="Regal">
       <button
         v-for="key in task.data.shelf"
         :key="key"
@@ -144,7 +144,11 @@ const lineOk = (key: string, n: number) => props.task.correctIds.includes(shopId
 
 <style scoped>
 .shop { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; }
-.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(140px, 100%), calc((100% - (var(--cols) - 1) * var(--space-2)) / var(--cols))), 1fr)); gap: var(--space-2); width: min(100%, 64rem); }
+/* Aufgeklappter Zettel neben dem Regal, damit nichts unter den Bildschirmrand rutscht */
+.shop.with-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; justify-items: center; }
+.shop.with-note > :not(.note) { grid-column: 1; }
+.shop.with-note > .note { grid-column: 2; grid-row: 1 / span 4; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(120px, 100%), calc((100% - (var(--cols) - 1) * var(--space-2)) / var(--cols))), 1fr)); gap: var(--space-2); width: min(100%, 64rem); }
 .product {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: var(--space-1); min-height: 0;

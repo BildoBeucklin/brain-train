@@ -139,12 +139,12 @@ const status = computed(() => {
   display: grid;
   grid-template-rows: auto auto 1fr auto auto;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: clamp(var(--space-1), calc(var(--vh) * 2), var(--space-3)); /* auf niedrigen Bildschirmen enger */
   padding: var(--space-2) min(var(--space-6), var(--page-pad)) var(--space-3);
   max-width: 1600px;
   margin-inline: auto;
 }
-.top-right { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.top-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; flex: 1 1 auto; }
 .open-note {
   display: flex;
   align-items: center;

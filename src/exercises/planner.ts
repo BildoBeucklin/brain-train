@@ -12,6 +12,7 @@ export type PlanStep =
 export interface PlannerOptions {
   exercises: readonly ExerciseId[]
   favorite?: ExerciseId // für das Aufwärmen, z. B. meistgeübte Übung
+  favorites?: readonly ExerciseId[] // von der Begleitperson markiert: doppelt so oft je Runde
   sessionMs: number // Standard 15 Minuten
   random: () => number
 }
@@ -64,10 +65,13 @@ export class Planner {
 
   private nextExercise(): ExerciseId {
     if (this.queue.length === 0) {
-      let q = shuffle(this.opts.random, this.opts.exercises)
+      const extra = (this.opts.favorites ?? []).filter((e) => this.opts.exercises.includes(e))
+      const all = [...this.opts.exercises, ...extra]
       // nicht zweimal dieselbe Übung direkt hintereinander (auch nicht nach dem Aufwärmen)
-      const last = this.current ?? this.favorite
-      if (q.length > 1 && q[0] === last) q = [...q.slice(1), q[0]!]
+      const start: ExerciseId = this.current ?? this.favorite
+      const ok = (q: ExerciseId[]) => q.every((e, i) => e !== (i === 0 ? start : q[i - 1]))
+      let q = shuffle(this.opts.random, all)
+      for (let tries = 0; tries < 50 && all.length > 1 && !ok(q); tries++) q = shuffle(this.opts.random, all)
       this.queue = q
     }
     return this.queue.shift()!

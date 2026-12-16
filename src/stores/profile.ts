@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import { db, START_LEVEL, type ExerciseId, type Level, type Profile, type Skill } from '@/db/database'
+import { db, START_LEVEL, type ExerciseId, type ExerciseUse, type Level, type Profile, type Skill } from '@/db/database'
 import { EXERCISE_IDS } from '@/exercises/registry'
 
 export type ProfileSymbol = 'flower' | 'sun' | 'bird' | 'cat' | 'anchor' | 'coffee'
@@ -78,20 +78,45 @@ export const useProfileStore = defineStore('profile', () => {
     return !!skills.value.get(exercise)?.locked
   }
 
+  function useOf(exercise: ExerciseId): ExerciseUse {
+    return skills.value.get(exercise)?.use ?? 'normal'
+  }
+
+  /** Übungen fürs tägliche Training: ohne „nicht benutzen“; sind alle aus, dann doch alle. */
+  function activeExercises(): ExerciseId[] {
+    const on = EXERCISE_IDS.filter((e) => useOf(e) !== 'off')
+    return on.length ? on : [...EXERCISE_IDS]
+  }
+
+  function favorites(): ExerciseId[] {
+    return EXERCISE_IDS.filter((e) => useOf(e) === 'favorite')
+  }
+
+  /** Begleitperson (Verwaltung): Übung als Favorit markieren oder nicht benutzen, für ein beliebiges Profil. */
+  async function setUse(profileId: number, exercise: ExerciseId, use: ExerciseUse, now = Date.now()): Promise<Skill> {
+    const stored = await db.skills.get([profileId, exercise])
+    const updated: Skill = { ...(stored ?? { profileId, exercise, level: START_LEVEL, streak: 0, lastAt: now }), use }
+    await db.skills.put(updated)
+    if (currentId.value === profileId) skills.value.set(exercise, updated)
+    return updated
+  }
+
   /** Hat das Profil schon einmal trainiert? Neue Profile starten betreut. */
   async function hasSessions(id: number): Promise<boolean> {
     return (await db.sessions.where('profileId').equals(id).count()) > 0
   }
 
-  /** Meistgeübte Übung des Profils, fürs Aufwärmen. */
+  /** Fürs Aufwärmen: meistgeübte Übung unter den Favoriten (falls markiert), sonst unter den benutzten Übungen. */
   async function favorite(): Promise<ExerciseId | undefined> {
     if (currentId.value == null) return undefined
-    const counts = new Map<ExerciseId, number>()
+    const pool = favorites().length ? favorites() : activeExercises()
+    const counts = new Map<ExerciseId, number>(pool.map((e) => [e, 0]))
     await db.attempts.where('profileId').equals(currentId.value).each((a) => {
-      counts.set(a.exercise, (counts.get(a.exercise) ?? 0) + 1)
+      if (counts.has(a.exercise)) counts.set(a.exercise, counts.get(a.exercise)! + 1)
     })
-    return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+    const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
+    // ohne bisherige Versuche: erster Favorit bzw. Planer-Standard
+    return best && (best[1] > 0 || favorites().length) ? best[0] : undefined
   }
-
-  return { profiles, current, currentId, skills, load, create, remove, select, levelOf, markPracticed, favorite, setLevel, isLocked, hasSessions }
+  return { profiles, current, currentId, skills, load, create, remove, select, levelOf, markPracticed, favorite, setLevel, isLocked, hasSessions, useOf, activeExercises, favorites, setUse }
 })

@@ -16,6 +16,11 @@ const TITLES: Record<string, string> = {
   start: 'Start',
   training: 'Training',
   verwaltung: 'Verwaltung',
+  spiele: 'Spiele',
+  sudoku: 'Sudoku',
+  solitaer: 'Solitär',
+  schach: 'Schach',
+  woerter: 'Worträtsel',
   vorschau: 'Vorschau',
 }
 

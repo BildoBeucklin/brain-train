@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { SwitchRoot, SwitchThumb } from 'reka-ui'
-import { ArrowLeft, Dices, HandHelping, LayoutGrid, Play, Settings2 } from 'lucide-vue-next'
+import { ArrowLeft, Dices, HandHelping, LayoutGrid, Play, Settings2, Star } from 'lucide-vue-next'
 import BigButton from '@/components/BigButton.vue'
 import ProfileTile from '@/components/profile/ProfileTile.vue'
 import WindowControls from '@/components/WindowControls.vue'
@@ -35,6 +35,17 @@ const tiles = computed(() => profile.profiles.slice(0, MAX_TILES))
 /** 'profiles': Profil wählen; 'exercises': eine bestimmte Übung wählen. */
 const view = ref<'profiles' | 'exercises'>('profiles')
 
+/** Übungsauswahl fürs gewählte Profil: Favoriten zuerst, „nicht benutzen“ ausgeblendet. */
+const pickable = ref<ExerciseId[]>([...EXERCISE_IDS])
+async function openPicker() {
+  if (selectedId.value == null) return
+  await profile.select(selectedId.value)
+  const on = EXERCISE_IDS.filter((e) => profile.useOf(e) !== 'off')
+  const list = on.length ? on : [...EXERCISE_IDS]
+  pickable.value = [...list.filter((e) => profile.useOf(e) === 'favorite'), ...list.filter((e) => profile.useOf(e) !== 'favorite')]
+  view.value = 'exercises'
+}
+
 /** Ohne Angabe: tägliches Training mit allen Übungen im Wechsel. */
 async function go(exercise?: ExerciseId) {
   if (selectedId.value == null || starting.value) return
@@ -61,7 +72,7 @@ async function go(exercise?: ExerciseId) {
 
     <div v-if="view === 'exercises'" class="exercises" data-testid="exercise-picker">
       <button
-        v-for="ex in EXERCISE_IDS"
+        v-for="ex in pickable"
         :key="ex"
         type="button"
         class="exercise"
@@ -71,6 +82,7 @@ async function go(exercise?: ExerciseId) {
       >
         <component :is="iconByName(registry[ex].icon)" :size="48" aria-hidden="true" />
         <span>{{ registry[ex].label }}</span>
+        <Star v-if="profile.useOf(ex) === 'favorite'" class="fav" :size="28" aria-label="Favorit" data-testid="fav-star" />
       </button>
     </div>
 
@@ -98,14 +110,14 @@ async function go(exercise?: ExerciseId) {
       </label>
 
       <div v-if="view === 'profiles'" class="choices">
-        <BigButton label="Spiele (bald)" :icon="Dices" disabled data-testid="games" />
+        <BigButton label="Spiele" :icon="Dices" size="large" data-testid="games" @press="router.push('/spiele')" />
         <BigButton
           label="Übung auswählen"
           :icon="LayoutGrid"
           size="large"
           :disabled="selectedId == null || starting"
           data-testid="choose-exercise"
-          @press="view = 'exercises'"
+          @press="openPicker"
         />
         <BigButton
           label="Tägliches Training"
@@ -175,6 +187,7 @@ h1 { margin: 0; font-size: var(--text-task); text-align: left; }
 }
 .exercise:hover:not(:disabled) { background: var(--color-accent-soft); border-color: var(--color-accent); }
 .exercise :deep(svg) { color: var(--color-accent-text); flex: none; }
+.exercise .fav { margin-left: auto; color: var(--color-accent-text); fill: currentColor; }
 .credits { margin-top: calc(-1 * var(--space-3)); font-size: var(--text-min); color: var(--color-text-muted); text-align: center; line-height: 1.4; }
 .bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .toggle {

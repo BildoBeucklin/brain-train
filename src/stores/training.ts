@@ -4,7 +4,7 @@ import { db, type ExerciseId } from '@/db/database'
 import { NoContentError } from '@/exercises/build'
 import { clampLevel } from '@/exercises/levels'
 import { Planner } from '@/exercises/planner'
-import { EXERCISE_IDS, registry } from '@/exercises/registry'
+import { registry } from '@/exercises/registry'
 import { isCorrect, type Task } from '@/exercises/types'
 import { useContentStore } from './content'
 import { useProfileStore } from './profile'
@@ -50,15 +50,17 @@ export const useTrainingStore = defineStore('training', () => {
   const isMulti = computed(() => task.value?.select === 'multi')
   const done = computed(() => phase.value === 'correct' || phase.value === 'solution')
 
-  /** exercises: nur diese Übungen (z. B. eine gezielt gewählte); sonst alle (tägliches Training). */
-  async function start(profileId: number, mode: 'alone' | 'assisted', exercises: readonly ExerciseId[] = EXERCISE_IDS): Promise<void> {
+  /** exercises: nur diese Übungen (z. B. eine gezielt gewählte); sonst alle benutzten (tägliches Training, Favoriten öfter). */
+  async function start(profileId: number, mode: 'alone' | 'assisted', only?: readonly ExerciseId[]): Promise<void> {
     await profile.select(profileId)
+    const exercises = only ?? profile.activeExercises()
     await settings.set('mode', mode)
     const now = Date.now()
     sessionId.value = await db.sessions.add({ profileId, mode, startedAt: now })
     planner = new Planner({
       exercises,
       favorite: exercises.length === 1 ? exercises[0] : await profile.favorite(),
+      favorites: only ? [] : profile.favorites(),
       sessionMs: settings.values.sessionMinutes * 60_000,
       random: Math.random,
     })

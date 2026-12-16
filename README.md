@@ -59,3 +59,13 @@ Kurz gesagt (rechtlich verbindlich ist allein der Lizenztext):
 - **Kennzeichnungspflicht:** Urheberrechts- und Lizenzhinweise müssen erhalten bleiben; Änderungen müssen als solche gekennzeichnet werden.
 - **Auch über Netzwerk:** Wird eine veränderte Fassung als Online-Dienst angeboten, muss der Quellcode den Nutzenden ebenfalls zugänglich gemacht werden.
 - **Kein geschlossener Weiterverkauf:** Eine Vermarktung als proprietäres bzw. Closed-Source-Produkt ist nicht erlaubt.
+
+### Fremde Bestandteile in den Spielen
+
+| Bestandteil | Verwendung | Lizenz |
+|---|---|---|
+| [chess.js](https://github.com/jhlywa/chess.js) | Schachregeln | BSD-2-Clause |
+| [Lucide](https://lucide.dev) | Icons, auch die Schachfiguren | ISC |
+| Card Pack von Andrew Tidey (`src/assets/Cards Pack/`) | Spielkarten für Solitär | CC0 |
+
+Die Wortliste des Worträtsels, der Sudoku-Generator, die Solitär-Regeln und der Schach-Computer sind Teil dieses Projekts.

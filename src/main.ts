@@ -12,4 +12,4 @@ import { startPwa } from './composables/usePwaUpdate'
 createApp(App).use(createPinia()).use(router).mount('#app')
 
 void requestPersistentStorage()
-startPwa()
+startPwa(router)

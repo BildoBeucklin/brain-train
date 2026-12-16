@@ -6,6 +6,9 @@ export type ExerciseId =
 
 export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 
+/** Favorit: kommt im täglichen Training öfter dran; off: wird nicht benutzt. */
+export type ExerciseUse = 'favorite' | 'normal' | 'off'
+
 export const MIN_LEVEL: Level = 1
 export const MAX_LEVEL: Level = 10
 export const START_LEVEL: Level = 2
@@ -25,6 +28,7 @@ export interface Skill {
   level: Level
   streak: number // +n = n richtig in Folge, -n = n falsch in Folge
   locked?: boolean // Niveau von der Begleitperson festgehalten
+  use?: ExerciseUse // von der Begleitperson gewählt; fehlt = normal
   lastAt: number
 }
 

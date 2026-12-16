@@ -143,3 +143,19 @@ describe('Trainingsablauf', () => {
     await vi.waitFor(async () => expect((await db.sessions.toArray())[0]?.endedAt).toBeTypeOf('number'))
   })
 })
+
+describe('Favoriten und nicht benutzte Übungen', () => {
+  it('lässt „nicht benutzen“ im täglichen Training weg und wärmt mit dem Favoriten auf', async () => {
+    const { training, profile, id } = await setup()
+    const { EXERCISE_IDS } = await import('@/exercises/registry')
+    const off = EXERCISE_IDS.filter((e) => e !== 'math' && e !== 'memory')
+    for (const e of off) await profile.setUse(id, e, 'off')
+    await profile.setUse(id, 'math', 'favorite')
+    await training.start(id, 'alone')
+    training.begin()
+    expect(training.task!.exercise).toBe('math')
+    expect(profile.activeExercises()).toEqual(['memory', 'math'].sort((a, b) => EXERCISE_IDS.indexOf(a as never) - EXERCISE_IDS.indexOf(b as never)))
+    expect(profile.favorites()).toEqual(['math'])
+    expect((await db.skills.get([id, 'stroop']))?.use).toBe('off')
+  })
+})

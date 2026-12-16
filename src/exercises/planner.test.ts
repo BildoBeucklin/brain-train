@@ -69,4 +69,17 @@ describe('Planner', () => {
     p.finish()
     expect(p.next(0)).toEqual({ type: 'end' })
   })
+
+  it('nimmt Favoriten doppelt so oft je Runde und wiederholt trotzdem nicht direkt', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const p = new Planner({ exercises: ['math', 'memory', 'stroop'], favorites: ['math'], sessionMs: Infinity, random: seededRandom(seed) })
+      const firsts: string[] = []
+      for (let i = 0; i < 3 + 12 * 6; i++) {
+        const s = p.next(0)
+        if (s.type === 'task' && !s.warmup && s.index === 0) firsts.push(s.exercise)
+      }
+      expect(firsts.filter((e) => e === 'math')).toHaveLength(6)
+      for (let i = 1; i < firsts.length; i++) expect(firsts[i]).not.toBe(firsts[i - 1])
+    }
+  })
 })

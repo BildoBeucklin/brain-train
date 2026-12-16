@@ -13,6 +13,11 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'start', component: () => import('@/views/StartView.vue') },
     { path: '/training', name: 'training', component: () => import('@/views/TrainingView.vue') },
+    { path: '/spiele', name: 'spiele', component: () => import('@/views/GamesView.vue') },
+    { path: '/spiele/sudoku', name: 'sudoku', component: () => import('@/views/SudokuView.vue') },
+    { path: '/spiele/solitaer', name: 'solitaer', component: () => import('@/views/SolitaireView.vue') },
+    { path: '/spiele/schach', name: 'schach', component: () => import('@/views/ChessView.vue') },
+    { path: '/spiele/woerter', name: 'woerter', component: () => import('@/views/WordGuessView.vue') },
     { path: '/verlauf', redirect: { name: 'verwaltung', query: { tab: 'verlauf' } } },
     { path: '/verwaltung', name: 'verwaltung', component: () => import('@/views/AdminView.vue'), meta: { requiresPin: true } },
     ...(import.meta.env.DEV

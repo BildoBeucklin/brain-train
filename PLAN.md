@@ -10,6 +10,5 @@ gantt
     Übung Sets für einzelne Accounts zusammen stellen (#10) : 2026-11-17, 2d
     Mirror spiel optimieren, Erklärungen optimieren, am Anfang eine Beispiel Aufgabe (#5) : 2026-11-17, 2d
     more users (#4) : 2026-11-15, 2d
-    add fun games (#3) : 2026-11-15, 2d
     fine tune games (#2) : 2026-11-15, 2d
 ```
